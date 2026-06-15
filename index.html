@@ -3,101 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中国語 会話練習アプリ</title>
+  <title>中国語学習アプリAI</title>
   <style>
-    body { font-family: 'Hiragino Sans', 'Meiryo', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f0f2f5; color: #333; }
-    
-    /* ヘッダー（選択エリア）のスタイル調整 */
-    .header-controls { background-color: #fff; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .control-group { display: flex; align-items: center; gap: 10px; }
-    .control-group label { min-width: 90px; font-weight: bold; }
-    select { padding: 8px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; flex-grow: 1; width: 100%; }
-    
-    /* チャットエリアのスタイル */
-    #chatBox { background-color: #fff; height: 400px; overflow-y: auto; padding: 20px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; display: flex; flex-direction: column; gap: 15px; }
-    .message { max-width: 80%; padding: 12px 16px; border-radius: 20px; font-size: 18px; line-height: 1.4; position: relative; word-wrap: break-word; }
-    .msg-ai { background-color: #e4e6eb; color: #050505; align-self: flex-start; border-bottom-left-radius: 4px; }
-    .msg-user { background-color: #0084ff; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .msg-speaker { font-size: 12px; color: #666; margin-bottom: 4px; }
-    .msg-ai-wrapper { align-self: flex-start; max-width: 80%; }
-    .msg-user-wrapper { align-self: flex-end; max-width: 80%; text-align: right; }
-    
-    /* ★吹き出しをクリック可能にするスタイル */
-    .clickable-bubble { cursor: pointer; transition: opacity 0.2s; }
-    .clickable-bubble:hover { opacity: 0.8; }
-    
-    /* 入力エリアのスタイル */
-    .input-area { display: flex; gap: 10px; align-items: flex-end; }
-    textarea { flex-grow: 1; height: 60px; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 20px; resize: none; box-sizing: border-box; }
-    button { background-color: #0084ff; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 20px; cursor: pointer; font-weight: bold; }
-    button:hover { background-color: #0073e6; }
+    body { font-family: 'Hiragino Sans', 'Meiryo', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333; }
+    .header-controls { background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    select { padding: 8px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; flex-grow: 1; }
+    .sentence-box { background-color: #f0f7ff; border: 2px solid #4a90d9; border-radius: 10px; padding: 20px; margin: 20px 0; text-align: center; }
+    .pinyin-text { color: #e67e22; font-size: 18px; margin-bottom: 5px; font-family: Arial, sans-serif; }
+    .chinese-text { font-size: 28px; font-weight: bold; margin: 10px 0; }
+    .hint-text { color: #666; font-size: 14px; margin-top: 10px; }
+    textarea { width: 100%; height: 100px; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; resize: vertical; }
+    button { background-color: #4a90d9; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; margin: 10px 5px 10px 0; }
+    button:hover { background-color: #3570b0; }
     button:disabled { background-color: #ccc; cursor: not-allowed; }
-    .mic-btn { background-color: #e74c3c; border-radius: 50%; width: 50px; height: 50px; padding: 0; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+    .speak-btn { background-color: #ff9800; }
+    .speak-btn:hover { background-color: #e68900; }
+    .mic-btn { background-color: #e74c3c; }
     .mic-btn:hover { background-color: #c0392b; }
+    .copy-btn { background-color: #27ae60; width: 100%; margin-top: 15px; font-weight: bold; }
+    .copy-btn:hover { background-color: #219653; }
     .recording { animation: pulse 1.5s infinite; }
     @keyframes pulse { 0% { background-color: #e74c3c; } 50% { background-color: #ff7675; } 100% { background-color: #e74c3c; } }
+    .feedback { background-color: #e8f5e9; border-radius: 5px; padding: 15px; margin-top: 20px; line-height: 1.6; }
+    .progress-text { font-size: 14px; color: #666; text-align: right; margin-bottom: -10px; font-weight: bold; }
     
-    /* 履歴エリアのスタイル */
-    #historyArea { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    #historyContent { background: #f8f9fa; padding: 15px; border: 1px solid #ccc; border-radius: 5px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin-bottom: 15px; }
-    .copy-btn { background-color: #27ae60; width: 100%; margin-bottom: 10px; }
-    .copy-btn:hover { background-color: #219653; }
-    .next-btn { background-color: #f39c12; width: 100%; }
-    .next-btn:hover { background-color: #d68910; }
+    /* 履歴画面用のスタイル */
+    #historyContent { background: #fff; padding: 15px; border: 1px solid #ccc; border-radius: 5px; max-height: 400px; overflow-y: auto; white-space: pre-wrap; font-size: 14px; line-height: 1.5; }
+    .history-item { border-bottom: 1px dashed #ccc; padding-bottom: 15px; margin-bottom: 15px; }
+    .history-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
   </style>
 </head>
 <body>
-  <h1 style="text-align: center; font-size: 24px;">🗣️ 中国語 会話練習アプリ</h1>
+  <h1>🇨🇳 中国語学習アプリ</h1>
   
   <div class="header-controls">
-    <div class="control-group">
-      <label for="sheetSelect">📂 シート:</label>
-      <select id="sheetSelect" onchange="loadSheetData()">
-        <option value="">読み込み中...</option>
-      </select>
-    </div>
-    <!-- ★テーマ選択ドロップダウンを追加 -->
-    <div class="control-group">
-      <label for="themeSelect">📝 テーマ:</label>
-      <select id="themeSelect" onchange="startConversation()">
-        <option value="">シートを選択してください</option>
-      </select>
-    </div>
+    <label for="sheetSelect">📂 シート選択:</label>
+    <select id="sheetSelect" onchange="loadSheetData()">
+      <option value="">読み込み中...</option>
+    </select>
   </div>
   
-  <!-- チャットエリア -->
+  <!-- 学習エリア -->
   <div id="learningArea">
-    <div id="chatBox"></div>
-    
-    <div style="font-size: 12px; color: #666; margin-bottom: 5px; text-align: right;">
-      ※吹き出しをクリックすると音声が流れます<br>
-      ※「结束」と送信すると会話を終了し、評価を表示します
+    <div class="progress-text" id="progressText"></div>
+
+    <div class="sentence-box">
+      <div class="pinyin-text" id="pinyinText"></div>
+      <div class="chinese-text" id="questionChinese">読み込み中...</div>
+      <div class="hint-text" id="hintText"></div>
     </div>
-    <div class="input-area">
-      <button class="mic-btn" id="micBtn" onclick="startSpeechRecognition()" title="音声入力">🎤</button>
-      <textarea id="userAnswer" placeholder="中国語で返答を入力... (Enterで送信)"></textarea>
-      <button id="submitBtn" onclick="sendMessage()">送信</button>
+    
+    <div>
+      <button class="speak-btn" onclick="speakChinese()">🔊 音声を聞く</button>
+      <button onclick="nextQuestion()">🔄 次の問題</button>
+    </div>
+    
+    <div style="margin-top: 20px;">
+      <label>あなたの回答（中国語で入力してください）:</label>
+      <textarea id="userAnswer" placeholder="ここに中国語で回答を入力...&#10;※Enterキーで送信（Shift+Enterで改行）"></textarea>
+    </div>
+    
+    <div>
+      <button class="mic-btn" id="micBtn" onclick="startSpeechRecognition()">🎤 音声で入力</button>
+      <button id="submitBtn" onclick="submitAnswer()">✓ 回答をチェック</button>
+    </div>
+    
+    <div id="feedbackArea" class="feedback" style="display:none;">
+      <strong>📝 AIからのアドバイス:</strong>
+      <div id="feedbackContent" style="margin-top: 10px;"></div>
     </div>
   </div>
 
   <!-- 履歴（結果）エリア -->
   <div id="historyArea" style="display:none;">
-    <h2 style="margin-top: 0;">📊 会話終了！学習記録</h2>
+    <h2>📊 学習完了！今回の履歴</h2>
     <div id="historyContent"></div>
-    <button class="copy-btn" onclick="copyHistory()">📋 記録をクリップボードにコピー</button>
-    <button class="next-btn" onclick="nextTheme()">🔄 次のテーマで会話を始める</button>
+    <button class="copy-btn" onclick="copyHistory()">📋 履歴をクリップボードにコピー</button>
+    <button onclick="loadSheetData()" style="width: 100%; margin-top: 10px;">🔄 もう一度このシートを学習する</button>
   </div>
   
   <script>
-    // ★★★ ここに第2号GASのデプロイURLを貼り付けてください ★★★
+    // ★★★ ここにGASのデプロイURLを貼り付けてください ★★★
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx2ubFgQTSnyhul7EaGF74UXbcmm6WJb_s7DhOY_xur9xMrpsaOOR2Itlqp_FeyoFCN/exec';
     
     let currentSheetData = []; 
     let currentIndex = 0;      
-    
-    let apiHistory = []; 
-    let displayHistory = []; 
-    let isProcessing = false;
+    let currentQuestion = null;
+    let sessionHistory = []; // ★今回の学習履歴を保存する配列
+    let isEvaluating = false; // 連打防止フラグ
 
     async function fetchFromGAS(payload) {
       try {
@@ -110,6 +103,7 @@
         if (data.error) throw new Error(data.error);
         return data;
       } catch (error) {
+        console.error('Error:', error);
         alert('通信エラーが発生しました: ' + error.message);
         return null;
       }
@@ -120,19 +114,25 @@
       if (data && data.sheets) {
         const select = document.getElementById('sheetSelect');
         select.innerHTML = '';
-        data.sheets.forEach(sheet => {
+        data.sheets.forEach(function(sheet) {
           const option = document.createElement('option');
           option.value = sheet;
           option.textContent = sheet;
           select.appendChild(option);
         });
-        if(data.sheets.length > 0) await loadSheetData();
+        if(data.sheets.length > 0) {
+          await loadSheetData();
+        } else {
+          select.innerHTML = '<option>シートがありません</option>';
+        }
       }
       
+      // ★Enterキーで送信するイベントリスナーを追加
       document.getElementById('userAnswer').addEventListener('keydown', function(e) {
+        // Enterキーが押され、かつShiftキーが押されていない場合
         if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          if (!isProcessing) sendMessage();
+          e.preventDefault(); // デフォルトの改行を防ぐ
+          if (!isEvaluating) submitAnswer();
         }
       });
     };
@@ -141,195 +141,110 @@
       const sheetName = document.getElementById('sheetSelect').value;
       if (!sheetName) return;
       
-      const themeSelect = document.getElementById('themeSelect');
-      themeSelect.innerHTML = '<option value="">データ読み込み中...</option>';
-      
-      const data = await fetchFromGAS({ action: 'getSheetData', sheetName: sheetName });
-      if (data && data.data && data.data.length > 0) {
-        currentSheetData = data.data;
-        
-        // ★テーマ選択ドロップダウンにデータをセット
-        themeSelect.innerHTML = '';
-        currentSheetData.forEach((item, index) => {
-          const option = document.createElement('option');
-          option.value = index;
-          option.textContent = `Q${index + 1}. ${item.chinese}`;
-          themeSelect.appendChild(option);
-        });
-        
-        // 最初のテーマで会話開始
-        startConversation();
-      } else {
-        themeSelect.innerHTML = '<option value="">データがありません</option>';
-        alert('このシートにはデータがありません');
-      }
-    }
-
-    function nextTheme() {
-      const themeSelect = document.getElementById('themeSelect');
-      currentIndex++;
-      if (currentIndex >= currentSheetData.length) {
-        alert('このシートの最後のテーマまで終わりました！最初に戻ります。');
-        currentIndex = 0;
-      }
-      themeSelect.value = currentIndex; // ドロップダウンの表示も更新
-      startConversation();
-    }
-
-    function startConversation() {
-      // ★選択されたテーマのインデックスを取得
-      const themeSelect = document.getElementById('themeSelect');
-      if (!themeSelect.value) return;
-      currentIndex = parseInt(themeSelect.value, 10);
-      
+      // 画面の初期化
       document.getElementById('learningArea').style.display = 'block';
       document.getElementById('historyArea').style.display = 'none';
+      document.getElementById('questionChinese').textContent = 'データ読み込み中...';
+      document.getElementById('pinyinText').textContent = '';
+      document.getElementById('hintText').textContent = '';
       document.getElementById('userAnswer').value = '';
+      document.getElementById('feedbackArea').style.display = 'none';
+      document.getElementById('progressText').textContent = '';
       
-      const firstQuestion = currentSheetData[currentIndex].chinese;
+      sessionHistory = []; // 履歴をリセット
       
-      apiHistory = [{ role: 'assistant', content: firstQuestion }];
-      displayHistory = [{ speaker: 'AI', text: firstQuestion }];
-      
-      renderChat();
-      speakChinese(firstQuestion);
+      const data = await fetchFromGAS({ action: 'getSheetData', sheetName: sheetName });
+
+      if (data && data.data && data.data.length > 0) {
+        currentSheetData = data.data;
+        currentIndex = 0;
+        showCurrentQuestion();
+      } else {
+        currentSheetData = [];
+        document.getElementById('questionChinese').textContent = 'このシートにはデータがありません';
+      }
     }
 
-    function renderChat() {
-      const chatBox = document.getElementById('chatBox');
-      chatBox.innerHTML = '';
+    function showCurrentQuestion() {
+      if (currentSheetData.length === 0) return;
       
-      displayHistory.forEach(msg => {
-        const wrapper = document.createElement('div');
-        const speakerLabel = document.createElement('div');
-        const bubble = document.createElement('div');
-        
-        speakerLabel.className = 'msg-speaker';
-        // ★クリック可能にするためのクラスを追加
-        bubble.className = 'message clickable-bubble'; 
-        bubble.title = "クリックして音声を聞く"; // マウスを乗せた時のヒント
-        
-        if (msg.speaker === 'AI') {
-          wrapper.className = 'msg-ai-wrapper';
-          speakerLabel.textContent = '🤖 AI先生';
-          bubble.className += ' msg-ai';
-        } else {
-          wrapper.className = 'msg-user-wrapper';
-          speakerLabel.textContent = '👤 あなた';
-          bubble.className += ' msg-user';
-        }
-        
-        bubble.textContent = msg.text;
-        
-        // ★吹き出しをクリックした時に音声を再生する処理
-        bubble.onclick = function() {
-          speakChinese(msg.text);
-        };
-        
-        wrapper.appendChild(speakerLabel);
-        wrapper.appendChild(bubble);
-        chatBox.appendChild(wrapper);
-      });
-      
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    async function sendMessage() {
-      const text = document.getElementById('userAnswer').value.trim();
-      if (!text) return;
-      
+      currentQuestion = currentSheetData[currentIndex];
+      document.getElementById('progressText').textContent = `${currentIndex + 1} / ${currentSheetData.length} 問目`;
+      document.getElementById('questionChinese').textContent = currentQuestion.chinese;
+      document.getElementById('pinyinText').textContent = currentQuestion.pinyin ? currentQuestion.pinyin : '';
+      document.getElementById('hintText').textContent = currentQuestion.hint ? '💡 ヒント: ' + currentQuestion.hint : '';
       document.getElementById('userAnswer').value = '';
+      document.getElementById('feedbackArea').style.display = 'none';
       
-      displayHistory.push({ speaker: 'You', text: text });
-      renderChat();
-      
-      // ★自分が送信した文章も音声で読み上げる
-      speakChinese(text);
-      
-      if (text === '结束') {
-        await finishConversation();
-        return;
-      }
-      
-      apiHistory.push({ role: 'user', content: text });
-      
-      isProcessing = true;
-      document.getElementById('submitBtn').disabled = true;
-      document.getElementById('submitBtn').textContent = '...';
-      
-      const data = await fetchFromGAS({ action: 'chatReply', history: apiHistory });
-      
-      if (data && data.reply) {
-        const reply = data.reply;
-        apiHistory.push({ role: 'assistant', content: reply });
-        displayHistory.push({ speaker: 'AI', text: reply });
-        renderChat();
-        speakChinese(reply);
-      } else {
-        alert('AIからの返答の取得に失敗しました。');
-      }
-      
-      isProcessing = false;
-      document.getElementById('submitBtn').disabled = false;
-      document.getElementById('submitBtn').textContent = '送信';
-      document.getElementById('userAnswer').focus();
+      // ★問題表示と同時に音声を自動再生
+      speakChinese();
     }
 
-    async function finishConversation() {
-      isProcessing = true;
-      document.getElementById('submitBtn').disabled = true;
-      document.getElementById('submitBtn').textContent = '評価中...';
+    function nextQuestion() {
+      if (currentSheetData.length === 0) return;
       
-      const data = await fetchFromGAS({ action: 'evaluateConversation', history: apiHistory });
+      currentIndex++;
       
-      if (data && data.feedback) {
-        showHistoryScreen(data.feedback);
+      // ★最後の問題まで終わったら履歴画面を表示
+      if (currentIndex >= currentSheetData.length) {
+        showHistoryScreen();
       } else {
-        alert('評価の取得に失敗しました。');
+        showCurrentQuestion();
       }
-      
-      isProcessing = false;
-      document.getElementById('submitBtn').disabled = false;
-      document.getElementById('submitBtn').textContent = '送信';
     }
-
-    function showHistoryScreen(feedback) {
+    
+    // ★履歴画面を表示する関数
+    function showHistoryScreen() {
       document.getElementById('learningArea').style.display = 'none';
       document.getElementById('historyArea').style.display = 'block';
       
       const contentDiv = document.getElementById('historyContent');
-      let html = '<strong>【会話履歴】</strong><br><br>';
+      contentDiv.innerHTML = '';
       
-      displayHistory.forEach(msg => {
-        const icon = msg.speaker === 'AI' ? '🤖' : '👤';
-        html += `${icon} ${msg.speaker === 'AI' ? 'AI' : 'あなた'}: ${msg.text}<br>`;
+      if (sessionHistory.length === 0) {
+        contentDiv.innerHTML = '回答履歴がありません。';
+        return;
+      }
+      
+      sessionHistory.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <strong>Q${index + 1}: ${item.question}</strong><br>
+          <span style="color: #2980b9;">あなたの回答: ${item.answer}</span><br>
+          <div style="margin-top: 5px; color: #555;">${item.feedback.replace(/\n/g, '<br>')}</div>
+        `;
+        contentDiv.appendChild(div);
+      });
+    }
+    
+    // ★履歴をクリップボードにコピーする関数
+    function copyHistory() {
+      const sheetName = document.getElementById('sheetSelect').value;
+      const dateStr = new Date().toLocaleString('ja-JP');
+      let text = `【中国語学習履歴】\nシート名: ${sheetName}\n実施日時: ${dateStr}\n\n`;
+      
+      sessionHistory.forEach((item, index) => {
+        text += `■ Q${index + 1}: ${item.question}\n`;
+        text += `[回答] ${item.answer}\n`;
+        text += `[AI評価]\n${item.feedback}\n`;
+        text += `----------------------------------------\n\n`;
       });
       
-      html += '<br><hr><br><strong>【AI先生からの評価】</strong><br><br>';
-      html += feedback.replace(/\n/g, '<br>');
-      
-      contentDiv.innerHTML = html;
-    }
-
-    function copyHistory() {
-      const contentDiv = document.getElementById('historyContent');
-      let text = contentDiv.innerText || contentDiv.textContent;
-      
       navigator.clipboard.writeText(text).then(() => {
-        alert('📋 学習記録をクリップボードにコピーしました！');
+        alert('📋 学習履歴をクリップボードにコピーしました！\n先生への提出用などにペーストしてご活用ください。');
       }).catch(err => {
         alert('コピーに失敗しました: ' + err);
       });
     }
-
-    function speakChinese(text) {
-      // ★現在再生中の音声があればキャンセルして、すぐに新しい音声を読み上げる
-      window.speechSynthesis.cancel();
-      
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'zh-CN';
-      utterance.rate = 0.8;
-      window.speechSynthesis.speak(utterance);
+    
+    function speakChinese() {
+      if (currentQuestion && currentQuestion.chinese) {
+        const utterance = new SpeechSynthesisUtterance(currentQuestion.chinese);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.8;
+        window.speechSynthesis.speak(utterance);
+      }
     }
     
     function startSpeechRecognition() {
@@ -337,6 +252,7 @@
         alert('お使いのブラウザは音声入力に対応していません。Google Chromeをご利用ください。');
         return;
       }
+      
       const recognition = new webkitSpeechRecognition();
       recognition.lang = 'zh-CN';
       recognition.interimResults = false;
@@ -344,14 +260,62 @@
       
       const micBtn = document.getElementById('micBtn');
       micBtn.classList.add('recording');
+      micBtn.textContent = '🔴 録音中...（話してください）';
       
       recognition.onresult = function(event) {
-        document.getElementById('userAnswer').value = event.results[0][0].transcript;
+        const result = event.results[0][0].transcript;
+        document.getElementById('userAnswer').value = result;
       };
-      recognition.onerror = function(event) { alert('音声認識エラー: ' + event.error); };
-      recognition.onend = function() { micBtn.classList.remove('recording'); };
+      
+      recognition.onerror = function(event) {
+        alert('音声認識エラー: ' + event.error);
+      };
+      
+      recognition.onend = function() {
+        micBtn.classList.remove('recording');
+        micBtn.textContent = '🎤 音声で入力';
+      };
       
       recognition.start();
+    }
+    
+    async function submitAnswer() {
+      const userAnswer = document.getElementById('userAnswer').value;
+      
+      if (!userAnswer.trim()) {
+        alert('回答を入力してください。');
+        return;
+      }
+      if (!currentQuestion) return;
+      
+      isEvaluating = true;
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').textContent = '⏳ 評価中...';
+      document.getElementById('feedbackContent').textContent = 'AIが評価中...（数秒かかります）';
+      document.getElementById('feedbackArea').style.display = 'block';
+      
+      const data = await fetchFromGAS({
+        action: 'evaluateAnswer',
+        questionChinese: currentQuestion.chinese,
+        userAnswer: userAnswer
+      });
+
+      if (data && data.feedback) {
+        document.getElementById('feedbackContent').innerHTML = data.feedback.replace(/\n/g, '<br>');
+        
+        // ★履歴配列に今回のやり取りを保存
+        sessionHistory.push({
+          question: currentQuestion.chinese,
+          answer: userAnswer,
+          feedback: data.feedback
+        });
+      } else {
+        document.getElementById('feedbackContent').textContent = '評価の取得に失敗しました。';
+      }
+      
+      isEvaluating = false;
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('submitBtn').textContent = '✓ 回答をチェック';
     }
   </script>
 </body>
